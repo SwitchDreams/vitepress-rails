@@ -1,9 +1,20 @@
 # frozen_string_literal: true
 
+require "pathname"
+
 module Vitepress
   module Rails
     module Tasks
       extend self
+
+      def docs_dir
+        path = Pathname.new(ENV.fetch("VITEPRESS_DOCS_DIR", "docs")).cleanpath
+        if path.absolute? || %w[. ..].include?(path.each_filename.first) || path.to_s.match?(/[\r\n]/)
+          raise ArgumentError, "VITEPRESS_DOCS_DIR must name a subdirectory of the Rails application"
+        end
+
+        path.to_s
+      end
 
       def install_command
         case tool

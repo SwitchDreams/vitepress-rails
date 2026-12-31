@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "rails"
 require_relative "rails/version"
 require "vitepress/rails/version"
 require "vitepress/engine"
