@@ -2,41 +2,31 @@
 
 require "vitepress/rails/tasks"
 
-DEFAULT_BASE_PATH = "docs/"
-DOCS_PUBLIC_FOLDER_PATH = "../public/#{DEFAULT_BASE_PATH}"
-
 namespace :vitepress do
   desc "Build your docs"
   task build: :environment do
-    Dir.chdir("./docs") do
+    Dir.chdir(Rails.root) do
+      source = Vitepress::Rails::Tasks.docs_dir
+      raise "vitepress-rails: Missing documentation directory: #{source}" unless Dir.exist?(source)
+
       command = Vitepress::Rails::Tasks.build_command
       unless system command
         raise "vitepress-rails: Command build failed, ensure `#{command}` runs without errors"
       end
 
-      # Move html files to pages folder
-      Dir.glob(".vitepress/dist/**/*.html").each do |file|
-        dir = File.dirname(file)
-        filename = File.basename(file)
-
-        dest = File.join("../app/views/pages", dir.remove(".vitepress/dist"))
-        FileUtils.mkdir_p(dest)
-
-        FileUtils.copy_file(file, File.join(dest, filename))
+      dist = File.join(source, ".vitepress", "dist")
+      Dir.glob("**/*.html", base: dist).each do |file|
+        dest = File.join("app/views/pages", file)
+        FileUtils.mkdir_p(File.dirname(dest))
+        FileUtils.copy_file(File.join(dist, file), dest)
       end
 
-      # Create docs public folder
-      Dir.mkdir(DOCS_PUBLIC_FOLDER_PATH) unless Dir.exist?(DOCS_PUBLIC_FOLDER_PATH)
-
-      # Move assets files to public
-      if Dir.exist?(".vitepress/dist/assets")
-        FileUtils.copy_entry(".vitepress/dist/assets", "#{DOCS_PUBLIC_FOLDER_PATH}assets")
-      end
-
-      # Copy public files
-      if Dir.exist?("public")
-        FileUtils.copy_entry("public", DOCS_PUBLIC_FOLDER_PATH)
-      end
+      # The public mount is independent of the source directory.
+      FileUtils.mkdir_p("public/docs")
+      assets = File.join(dist, "assets")
+      FileUtils.copy_entry(assets, "public/docs/assets") if Dir.exist?(assets)
+      public_files = File.join(source, "public")
+      FileUtils.copy_entry(public_files, "public/docs") if Dir.exist?(public_files)
     end
   end
 end

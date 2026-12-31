@@ -59,7 +59,22 @@ export default {
 2. Run `rails assets:precompile`.
 3. Your page can be accessed at `/docs/<your-page-name>`
 
-Your `/docs` path always will be `docs/index.md`
+The `/docs` route serves `index.md` from your documentation directory.
+
+### Custom documentation directory
+
+Set `VITEPRESS_DOCS_DIR` to a directory relative to your Rails application root.
+Use the same value when installing and building:
+
+```sh
+export VITEPRESS_DOCS_DIR=guides/handbook
+rails vitepress:install
+rails assets:precompile
+```
+
+The default is `docs`. For an existing installation, move the source files and
+update the directory in both `docs:dev` and `docs:build` in `package.json`.
+The Rails mount and VitePress base stay at `/docs` and `/docs/` respectively.
 
 ### Docker
 
